@@ -943,6 +943,9 @@ function renderSummary(){
    '<p class="fine">Free cancellation up to 6 hours before your slot. Taxes included.</p>';
   var pb=$('#payBtn');if(pb)pb.onclick=function(){if(!user){pending=true;openLogin()}else confirmBooking(total,T,d,hs)};
 }
+var WA_NUM='919065141256';
+function waLink(T,dl,hs,id){var msg='Book '+T.name+' on '+dl+', '+hs.map(function(h){return hr(h)+' to '+hr(h+1)}).join(', ')+' (Booking '+id+(user?', '+user:'')+')';
+  return '<a class="btn gold" id="waBtn" style="width:100%;margin-top:10px;text-align:center" target="_blank" rel="noopener" href="https://wa.me/'+WA_NUM+'?text='+encodeURIComponent(msg)+'">Send booking on WhatsApp</a>'}
 function confirmBooking(total,T,d,hs,sid){
   if(LIVE&&!sid){
     if(Date.now()>TEXP-30000){user=null;TOKEN=null;$('#loginBtn').textContent='Login';pending=true;toast('Please sign in again');openLogin();return}
@@ -957,7 +960,7 @@ function confirmBooking(total,T,d,hs,sid){
   var id=sid||('SS'+(hash(String(Date.now()))%900000+100000)),k=key(d);
   hs.forEach(function(h){booked[turf+k+h]=1});picked={};passUp=false;renderBook(true);
   var dl=DN[d.getDay()]+', '+d.getDate()+' '+d.toLocaleString('en',{month:'short'});
-  $('#summary').innerHTML='<div class="ok"><h3>You are booked</h3><canvas id="qr" width="150" height="150" aria-label="Entry pass"></canvas><div><b>'+id+'</b></div><div class="row" style="width:100%"><span>'+T.name+'</span><span>'+dl+'</span></div><div class="row" style="width:100%"><span>'+hs.map(hr).join(', ')+'</span><span>'+inr(total)+'</span></div><p class="fine">'+(LIVE?'Pay at the venue. Show this pass at the gate.':'Show this pass at the gate. Demo only: no payment was taken.')+'</p><button class="btn ghost" id="again" type="button">Book another slot</button></div>';
+  $('#summary').innerHTML='<div class="ok"><h3>You are booked</h3><canvas id="qr" width="150" height="150" aria-label="Entry pass"></canvas><div><b>'+id+'</b></div><div class="row" style="width:100%"><span>'+T.name+'</span><span>'+dl+'</span></div><div class="row" style="width:100%"><span>'+hs.map(hr).join(', ')+'</span><span>'+inr(total)+'</span></div><p class="fine">'+(LIVE?'Pay at the venue. Show this pass at the gate.':'Show this pass at the gate. Demo only: no payment was taken.')+'</p>'+waLink(T,dl,hs,id)+'<button class="btn ghost" id="again" type="button">Book another slot</button></div>';
   var c=$('#qr').getContext('2d'),n=25,s=6,sd=hash(id);c.fillStyle='#fff';c.fillRect(0,0,150,150);c.fillStyle='#0a0f1f';
   for(var y=0;y<n;y++)for(var x=0;x<n;x++){var f=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);var v=f?((x%6===0||y%6===0||x%6===6||(x>1&&x<5&&y>1&&y<5))||((x>18&&x<23&&y>1&&y<5))||(x>1&&x<5&&y>19&&y<23)):((hash(sd+':'+x+':'+y)%100)<48);if(v)c.fillRect(x*s,y*s,s,s)}
   $('#again').onclick=function(){passUp=false;renderBook()};passUp=true;toast('Booking confirmed')
