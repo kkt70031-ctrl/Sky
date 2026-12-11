@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>SkyscraperTurf Admin</title>
+<style>body{font:15px system-ui,sans-serif;background:#060a15;color:#f4f0e4;margin:0;padding:20px}h1{font-size:20px}input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #3a4470;background:#0b1330;color:#f4f0e4}button{background:#f2b233;color:#000;border:0;cursor:pointer}table{border-collapse:collapse;width:100%;margin:12px 0 28px;font-size:14px}th,td{border-bottom:1px solid #1b2552;padding:8px;text-align:left}th{color:#98a4c4;font-weight:600}.w{overflow-x:auto}</style>
+<h1>SkyscraperTurf bookings</h1>
+<p><input id="k" type="password" placeholder="Admin key"> <button id="go">Load</button> <span id="m"></span></p>
+<h2>Bookings</h2><div class="w"><table id="b"></table></div>
+<h2>Join our team</h2><div class="w"><table id="j"></table></div>
+<script>
+function fill(t,head,rows){t.textContent='';var h=t.insertRow();head.forEach(function(x){var c=document.createElement('th');c.textContent=x;h.appendChild(c)});rows.forEach(function(r){var tr=t.insertRow();r.forEach(function(x){tr.insertCell().textContent=x})})}
+function hr(h){return (h%12||12)+(h<12?' AM':' PM')}
+document.getElementById('go').onclick=function(){var k=document.getElementById('k').value;
+ fetch('/api/admin',{headers:{'x-admin-key':k}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+  document.getElementById('m').textContent='';
+  fill(document.getElementById('b'),['ID','Date','Pitch','Time','Total','Name','Email'],d.bookings.map(function(b){return [b.id,b.date,b.turf,b.hours.map(hr).join(', '),'Rs '+b.total,b.name,b.email]}));
+  fill(document.getElementById('j'),['When','Email','Roles'],d.joins.map(function(x){return [x.at,x.email,x.roles.join(', ')]}))
+ }).catch(function(){document.getElementById('m').textContent='Wrong key or server error'})};
+</script>
